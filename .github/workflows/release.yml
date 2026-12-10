@@ -288,10 +288,12 @@ jobs:
       # tdm and tdm-jsbox are next to the program, and it uninstalls.
       - name: Try the macOS disk image
         if: runner.os == 'macOS'
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           dmg=$(ls "$RUNNER_TEMP"/installers/*.dmg)
           mnt=$(mktemp -d)
+          echo "Mounting the disk image"
           hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg"
           app="$mnt/TDM.app"
           ls -l "$app/Contents/MacOS"
@@ -299,20 +301,25 @@ jobs:
           test -x "$app/Contents/MacOS/tdm"
           test -x "$app/Contents/MacOS/tdm-jsbox"
           # `qjs --help` ends with 1 after its version.
+          echo "Running tdm-jsbox --help"
           { "$app/Contents/MacOS/tdm-jsbox" --help 2>&1 || true; } | tee "$RUNNER_TEMP/jsbox.txt"
           grep -qF "$QJS_HELP" "$RUNNER_TEMP/jsbox.txt"
           for f in LICENSE THIRD-PARTY-NOTICES.md LGPL-2.1.txt; do test -f "$app/Contents/Resources/$f"; done
+          echo "Running tdm --version"
           "$app/Contents/MacOS/tdm" --version
           # Every program in the bundle runs on both processors.
+          echo "Checking universal architectures"
           for f in "$app"/Contents/MacOS/*; do
             archs=$(lipo -archs "$f")
             echo "$(basename "$f"): $archs"
             case "$archs" in *arm64*x86_64*|*x86_64*arm64*) ;; *) echo "::error::$f is not universal"; exit 1 ;; esac
           done
           # Ad-hoc, and nothing else (owner's decision).
+          echo "Verifying the app signature"
           codesign --verify --deep --strict "$app"
           codesign -dv "$app" 2>&1 | tee "$RUNNER_TEMP/codesign.txt"
           grep -q 'Signature=adhoc' "$RUNNER_TEMP/codesign.txt"
+          echo "Unmounting the disk image"
           hdiutil detach "$mnt"
       - name: Try the Windows installer
         if: runner.os == 'Windows'
