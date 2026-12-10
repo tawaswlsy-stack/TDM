@@ -217,6 +217,19 @@ jobs:
             done
           fi
           ls -l "$bin"
+      # The macOS bundle failed deep-signature verification on tdm-jsbox.
+      # Sign the universal sidecars ad hoc before bundling; the app bundle is
+      # still signed and verified below.
+      - name: Ad-hoc sign macOS sidecars
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          bin=apps/desktop/src-tauri/binaries
+          for p in tdm-host tdm tdm-jsbox; do
+            binary="$bin/$p-universal-apple-darwin"
+            codesign --force --sign - "$binary"
+            codesign --verify --strict "$binary"
+          done
       - name: Install npm packages (from the lock file only)
         working-directory: apps/desktop
         run: npm ci
