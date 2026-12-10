@@ -11,7 +11,9 @@
 # (the owner approves each run; its secrets are the signing key and its
 # password), with the key whose public half is built into TDM
 # (apps/desktop/src-tauri/update-keys/signing.pub), checked here before
-# anything is drafted.
+# anything is drafted. If the private key is not configured, CI still drafts
+# the installers and unsigned SHA256SUMS for manual installation; it omits
+# latest.json, so the app's automatic updater cannot use that release.
 #
 # Owner's decision (2026-10-25): TDM is not signed by Apple or Microsoft.
 # macOS gets an ad-hoc signature only; Windows is not signed.
@@ -215,6 +217,19 @@ jobs:
             done
           fi
           ls -l "$bin"
+      # The macOS bundle failed deep-signature verification on tdm-jsbox.
+      # Sign the universal sidecars ad hoc before bundling; the app bundle is
+      # still signed and verified below.
+      - name: Ad-hoc sign macOS sidecars
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          bin=apps/desktop/src-tauri/binaries
+          for p in tdm-host tdm tdm-jsbox; do
+            binary="$bin/$p-universal-apple-darwin"
+            codesign --force --sign - "$binary"
+            codesign --verify --strict "$binary"
+          done
       - name: Install npm packages (from the lock file only)
         working-directory: apps/desktop
         run: npm ci
@@ -273,10 +288,12 @@ jobs:
       # tdm and tdm-jsbox are next to the program, and it uninstalls.
       - name: Try the macOS disk image
         if: runner.os == 'macOS'
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           dmg=$(ls "$RUNNER_TEMP"/installers/*.dmg)
           mnt=$(mktemp -d)
+          echo "Mounting the disk image"
           hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg"
           app="$mnt/TDM.app"
           ls -l "$app/Contents/MacOS"
@@ -284,20 +301,25 @@ jobs:
           test -x "$app/Contents/MacOS/tdm"
           test -x "$app/Contents/MacOS/tdm-jsbox"
           # `qjs --help` ends with 1 after its version.
+          echo "Running tdm-jsbox --help"
           { "$app/Contents/MacOS/tdm-jsbox" --help 2>&1 || true; } | tee "$RUNNER_TEMP/jsbox.txt"
           grep -qF "$QJS_HELP" "$RUNNER_TEMP/jsbox.txt"
           for f in LICENSE THIRD-PARTY-NOTICES.md LGPL-2.1.txt; do test -f "$app/Contents/Resources/$f"; done
+          echo "Running tdm --version"
           "$app/Contents/MacOS/tdm" --version
           # Every program in the bundle runs on both processors.
+          echo "Checking universal architectures"
           for f in "$app"/Contents/MacOS/*; do
             archs=$(lipo -archs "$f")
             echo "$(basename "$f"): $archs"
             case "$archs" in *arm64*x86_64*|*x86_64*arm64*) ;; *) echo "::error::$f is not universal"; exit 1 ;; esac
           done
           # Ad-hoc, and nothing else (owner's decision).
+          echo "Verifying the app signature"
           codesign --verify --deep --strict "$app"
           codesign -dv "$app" 2>&1 | tee "$RUNNER_TEMP/codesign.txt"
           grep -q 'Signature=adhoc' "$RUNNER_TEMP/codesign.txt"
+          echo "Unmounting the disk image"
           hdiutil detach "$mnt"
       - name: Try the Windows installer
         if: runner.os == 'Windows'
@@ -435,10 +457,10 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: apps/desktop/package-lock.json
-      # Each update file and SHA256SUMS signed for this version (Tauri's
+      # Each update file and SHA256SUMS are signed for this version (Tauri's
       # signer, from the lock file), checked with minisign against the key
-      # built into TDM, then latest.json. No key yet (an empty
-      # signing.pub): no update files, the notice and release page only.
+      # built into TDM, then latest.json. Without the private key, keep the
+      # ordinary installers and checksum file for manual installation only.
       - name: Sign the update and write latest.json
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -451,7 +473,10 @@ jobs:
             echo "::warning::no signing key in TDM yet: no signed update in this release"
             exit 0
           fi
-          [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] || { echo "::error::the release environment has no TAURI_SIGNING_PRIVATE_KEY"; exit 1; }
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::warning::the release environment has no signing private key; this release is for manual installation only and will not include latest.json or signed checksums"
+            exit 0
+          fi
           (cd apps/desktop && npm ci --ignore-scripts --no-audit --no-fund)
           sudo apt-get install -y -q --no-install-recommends minisign
           key="$(base64 -d "$pub" | sed -n 2p)"
