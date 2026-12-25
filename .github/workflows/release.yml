@@ -300,6 +300,7 @@ jobs:
           test -x "$app/Contents/MacOS/tdm-host"
           test -x "$app/Contents/MacOS/tdm"
           test -x "$app/Contents/MacOS/tdm-jsbox"
+          test -x "$app/Contents/MacOS/tdm-desktop"
           # `qjs --help` ends with 1 after its version.
           echo "Running tdm-jsbox --help"
           { "$app/Contents/MacOS/tdm-jsbox" --help 2>&1 || true; } | tee "$RUNNER_TEMP/jsbox.txt"
