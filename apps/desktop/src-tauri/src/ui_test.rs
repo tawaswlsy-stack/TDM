@@ -316,7 +316,7 @@ pub fn demo_snapshot() -> Snapshot {
         d(
             6,
             // Mixed, as the refresh scene shows its name (M5.5).
-            "تثبيت TDM 0.4.0 arm64.dmg",
+            "TDM 0.4.0 arm64.dmg",
             14 * MIB,
             0.12,
             0.0,

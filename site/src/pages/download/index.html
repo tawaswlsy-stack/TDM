@@ -74,19 +74,29 @@ script: download
         <ul class="os-list os-list--two">
           <li class="os">
             <svg class="icon icon--lg" aria-hidden="true"><use href="#i-puzzle"/></svg>
-            <h3 class="h3">Chrome وEdge وBrave وOpera</h3>
-            <p>الإصدار 116 أو أحدث من Chrome وEdge، وVivaldi أيضاً. إضافة واحدة لها كلها.</p>
-            <a class="btn btn--outline" data-asset="chrome" href="https://github.com/tawaswlsy-stack/TDM/releases/latest">
-              <span class="os__label">تحميل الإضافة</span>
-              <small class="btn__file" data-name>.zip</small>
-            </a>
+            <h3 class="h3">Chrome وEdge وOpera وVivaldi وBrave</h3>
+            <p>Chrome وEdge والإصدارات المبنية على Chromium يدعمون تحميل الإضافة غير المحزمة. حمّل الحزمة المناسبة، ثم اتبع المعاينة أسفله.</p>
+            <div class="browser-downloads">
+              <a class="btn btn--outline" data-asset="chrome" href="https://github.com/tawaswlsy-stack/TDM/releases/latest">
+                <span class="os__label">Chrome</span>
+                <small class="btn__file" data-name>.zip</small>
+              </a>
+              <a class="btn btn--outline" data-asset="edge" href="https://github.com/tawaswlsy-stack/TDM/releases/latest">
+                <span class="os__label">Edge</span>
+                <small class="btn__file" data-name>.zip</small>
+              </a>
+              <a class="btn btn--outline" data-asset="opera" href="https://github.com/tawaswlsy-stack/TDM/releases/latest">
+                <span class="os__label">Opera</span>
+                <small class="btn__file" data-name>.zip</small>
+              </a>
+            </div>
           </li>
           <li class="os">
             <svg class="icon icon--lg" aria-hidden="true"><use href="#i-puzzle"/></svg>
             <h3 class="h3">Firefox</h3>
-            <p>الإصدار 142 أو أحدث. للتجربة، حتى تجهز النسخة الموقعة من Mozilla.</p>
+            <p>الإصدار 142 أو أحدث. اختر الحزمة حتى تجهز النسخة الموقعة من Mozilla.</p>
             <a class="btn btn--outline" data-asset="firefox" href="https://github.com/tawaswlsy-stack/TDM/releases/latest">
-              <span class="os__label">تحميل الإضافة</span>
+              <span class="os__label">تحميل حزمة Firefox</span>
               <small class="btn__file" data-name>.zip</small>
             </a>
           </li>
@@ -142,22 +152,76 @@ script: download
     </section>
 
     <section class="page-section page-section--alt" id="install-extension" aria-labelledby="install-ext-title">
-      <div class="wrap split">
-        <h2 class="h2" id="install-ext-title">تركيب إضافة المتصفح</h2>
-        <div class="doc">
-          <p>ثبت TDM وشغله مرة واحدة أولاً: هو الذي يسجل نفسه عند المتصفحات. وإن لم تصل الإضافة إليه، فافتح في TDM الإعدادات ← «المتصفح» ← «أصلح التكامل مع المتصفح».</p>
-          <h3>Chrome وEdge وBrave وOpera وVivaldi (حتى تنشر في المتاجر)</h3>
-          <ol>
-            <li>فك ضغط ملف الإضافة في مجلد دائم، ولا تحذفه بعد التركيب.</li>
-            <li>افتح صفحة الإضافات: <code>chrome://extensions</code>، أو <code>edge://extensions</code> في Edge، أو <code>brave://extensions</code> في Brave، أو <code>opera://extensions</code> في Opera، أو <code>vivaldi://extensions</code> في Vivaldi. وفعل <strong>Developer mode</strong> (وضع المطور).</li>
-            <li>اضغط <strong>Load unpacked</strong> (تحميل غير محزم) واختر المجلد الذي فككته.</li>
-            <li>معرف الإضافة يجب أن يكون <code>nbgfmhkjbkmldddelnepobieoehecmif</code>. TDM لا يقبل غيره.</li>
-          </ol>
-          <h3>Firefox</h3>
-          <p>يحتاج Firefox إضافة موقعة من Mozilla، وسننشر رابطها هنا حين تجهز. وللتجربة قبل ذلك: افتح <code>about:debugging#/runtime/this-firefox</code>، واضغط <strong>Load Temporary Add-on</strong>، واختر ملف <code>manifest.json</code> من داخل ملف الإضافة بعد فك ضغطه. وتبقى الإضافة حتى تغلق Firefox فقط.</p>
-          <h3>على لينكس</h3>
-          <p>المتصفحات المثبتة بـ Flatpak، وChromium من snap، لا تشغل برنامجاً خارج عزلها، فلا تصل الإضافة منها إلى TDM.</p>
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="h2" id="install-ext-title">تركيب إضافة المتصفح في أربع خطوات</h2>
+          <p class="lead">ثبت TDM وشغله مرة واحدة أولاً. بعدها فك الضغط، فعّل وضع المطور، واختر المجلد الذي حفظت فيه الإضافة.</p>
         </div>
+
+        <div class="browser-guide">
+          <aside class="browser-guide__nav" aria-label="اختيار المتصفح">
+            <a class="browser-guide__tab is-active" href="#guide-chromium">
+              <span class="browser-guide__mark">C</span>
+              <span><strong>Chrome وEdge وOpera</strong><small>متصفحات Chromium</small></span>
+            </a>
+            <a class="browser-guide__tab" href="#guide-firefox">
+              <span class="browser-guide__mark browser-guide__mark--firefox">F</span>
+              <span><strong>Firefox</strong><small>إضافة مؤقتة للتجربة</small></span>
+            </a>
+          </aside>
+
+          <div class="browser-guide__content">
+            <article class="browser-panel" id="guide-chromium">
+              <div class="browser-panel__preview" aria-label="معاينة خطوات تركيب الإضافة">
+                <div class="browser-preview">
+                  <div class="browser-preview__bar"><i></i><i></i><i></i><span>chrome://extensions</span></div>
+                  <div class="browser-preview__body">
+                    <div class="browser-preview__side"></div>
+                    <div class="browser-preview__main">
+                      <div class="browser-preview__title">Extensions</div>
+                      <div class="browser-preview__toggle"><span>Developer mode</span><b>ON</b></div>
+                      <div class="browser-preview__load">Load unpacked</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="browser-panel__steps">
+                <ol class="browser-steps">
+                  <li><span>1</span><div><strong>فك ضغط الحزمة</strong><p>أنشئ مجلداً دائماً، مثل <code>TDM-Extension</code>، ولا تحذفه بعد التركيب.</p></div></li>
+                  <li><span>2</span><div><strong>افتح صفحة الإضافات</strong><p><code>chrome://extensions</code> في Chrome وBrave وVivaldi، <code>edge://extensions</code> في Edge، أو <code>opera://extensions</code> في Opera.</p></div></li>
+                  <li><span>3</span><div><strong>فعّل وضع المطور</strong><p>استخدم مفتاح Developer mode أو وضع المطور في الجزء العلوي.</p></div></li>
+                  <li><span>4</span><div><strong>اختر المجلد</strong><p>اضغط Load unpacked واختر مجلد الإضافة المفكوكة الذي يحتوي <code>manifest.json</code> مباشرة.</p></div></li>
+                </ol>
+                <div class="browser-id"><span>معرّف الإضافة المطلوب</span><code>nbgfmhkjbkmldddelnepobieoehecmif</code></div>
+              </div>
+            </article>
+
+            <article class="browser-panel" id="guide-firefox">
+              <div class="browser-panel__preview" aria-label="معاينة تركيب الإضافة مؤقتاً في Firefox">
+                <div class="browser-preview browser-preview--firefox">
+                  <div class="browser-preview__bar"><i></i><i></i><i></i><span>about:debugging</span></div>
+                  <div class="browser-preview__body">
+                    <div class="browser-preview__side"></div>
+                    <div class="browser-preview__main">
+                      <div class="browser-preview__title">This Firefox</div>
+                      <div class="browser-preview__toggle"><span>Temporary Extensions</span><b>TDM</b></div>
+                      <div class="browser-preview__load">Load Temporary Add-on</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="browser-panel__steps">
+                <ol class="browser-steps">
+                  <li><span>1</span><div><strong>فك ضغط حزمة Firefox</strong><p>احفظ مجلد الإضافة في مكان آمن ولا تحذفه أثناء التجربة.</p></div></li>
+                  <li><span>2</span><div><strong>افتح صفحة التصحيح</strong><p>اكتب <code>about:debugging#/runtime/this-firefox</code> في شريط العنوان واضغط Enter.</p></div></li>
+                  <li><span>3</span><div><strong>حمّل الإضافة المؤقتة</strong><p>اضغط Load Temporary Add-on واختر ملف <code>manifest.json</code>.</p></div></li>
+                  <li><span>4</span><div><strong>عد للتثبيت الرسمي لاحقاً</strong><p>الإضافة المؤقتة تُزال عند إغلاق Firefox؛ النسخة الموقعة ستضاف هنا عند توفرها.</p></div></li>
+                </ol>
+              </div>
+            </article>
+          </div>
+        </div>
+        <p class="browser-guide__linux"><strong>ملاحظة لينكس:</strong> متصفحات Flatpak وChromium المثبتة بـ snap لا تستطيع تشغيل المضيف خارج صندوق عزلها، لذلك ركب المتصفح خارج وضع Sandbox أو استخدم تثبيتاً يسمح له بالاتصال بسطح النظام.</p>
       </div>
     </section>
 

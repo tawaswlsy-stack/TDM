@@ -74,19 +74,29 @@ script: download
         <ul class="os-list os-list--two">
           <li class="os">
             <svg class="icon icon--lg" aria-hidden="true"><use href="#i-puzzle"/></svg>
-            <h3 class="h3">Chrome, Edge, Brave and Opera</h3>
-            <p>Chrome and Edge 116 or later, and Vivaldi too. One extension for them all.</p>
-            <a class="btn btn--outline" data-asset="chrome" href="https://github.com/tawaswlsy-stack/TDM/releases/latest">
-              <span class="os__label">Download the extension</span>
-              <small class="btn__file" data-name>.zip</small>
-            </a>
+            <h3 class="h3">Chrome, Edge, Opera, Vivaldi and Brave</h3>
+            <p>Chrome, Edge and Chromium-based browsers support unpacked extensions. Download the matching package, then follow the preview below.</p>
+            <div class="browser-downloads">
+              <a class="btn btn--outline" data-asset="chrome" href="https://github.com/tawaswlsy-stack/TDM/releases/latest">
+                <span class="os__label">Chrome</span>
+                <small class="btn__file" data-name>.zip</small>
+              </a>
+              <a class="btn btn--outline" data-asset="edge" href="https://github.com/tawaswlsy-stack/TDM/releases/latest">
+                <span class="os__label">Edge</span>
+                <small class="btn__file" data-name>.zip</small>
+              </a>
+              <a class="btn btn--outline" data-asset="opera" href="https://github.com/tawaswlsy-stack/TDM/releases/latest">
+                <span class="os__label">Opera</span>
+                <small class="btn__file" data-name>.zip</small>
+              </a>
+            </div>
           </li>
           <li class="os">
             <svg class="icon icon--lg" aria-hidden="true"><use href="#i-puzzle"/></svg>
             <h3 class="h3">Firefox</h3>
-            <p>Version 142 or later. For trying it out, until the version signed by Mozilla is ready.</p>
+            <p>Version 142 or later. Download the package to try the extension until Mozilla signs the store release.</p>
             <a class="btn btn--outline" data-asset="firefox" href="https://github.com/tawaswlsy-stack/TDM/releases/latest">
-              <span class="os__label">Download the extension</span>
+              <span class="os__label">Download Firefox package</span>
               <small class="btn__file" data-name>.zip</small>
             </a>
           </li>
@@ -142,22 +152,76 @@ script: download
     </section>
 
     <section class="page-section page-section--alt" id="install-extension" aria-labelledby="install-ext-title">
-      <div class="wrap split">
-        <h2 class="h2" id="install-ext-title">Adding the browser extension</h2>
-        <div class="doc">
-          <p>Install TDM and start it once first: it is TDM that registers itself with the browsers. If the extension cannot reach it, open TDM's Settings → “Browser” → “Fix the browser integration”.</p>
-          <h3>Chrome, Edge, Brave, Opera and Vivaldi (until it is in the stores)</h3>
-          <ol>
-            <li>Unzip the extension's file into a folder you keep. Do not delete it after adding the extension.</li>
-            <li>Open the extensions page: <code>chrome://extensions</code>, or <code>edge://extensions</code> in Edge, <code>brave://extensions</code> in Brave, <code>opera://extensions</code> in Opera, <code>vivaldi://extensions</code> in Vivaldi. Turn on <strong>Developer mode</strong>.</li>
-            <li>Press <strong>Load unpacked</strong> and choose the folder you unzipped.</li>
-            <li>The extension's ID must be <code>nbgfmhkjbkmldddelnepobieoehecmif</code>. TDM accepts no other.</li>
-          </ol>
-          <h3>Firefox</h3>
-          <p>Firefox needs an extension signed by Mozilla, and we will put its link here when it is ready. To try it before that: open <code>about:debugging#/runtime/this-firefox</code>, press <strong>Load Temporary Add-on</strong>, and choose <code>manifest.json</code> inside the unzipped extension. It stays until Firefox closes.</p>
-          <h3>On Linux</h3>
-          <p>Browsers installed with Flatpak, and Chromium from snap, cannot start a program outside their sandbox, so the extension cannot reach TDM from them.</p>
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="h2" id="install-ext-title">Add the browser extension in four steps</h2>
+          <p class="lead">Install TDM and start it once first. Then unzip the package, enable Developer mode, and select the unpacked folder.</p>
         </div>
+
+        <div class="browser-guide">
+          <aside class="browser-guide__nav" aria-label="Choose browser">
+            <a class="browser-guide__tab is-active" href="#guide-chromium">
+              <span class="browser-guide__mark">C</span>
+              <span><strong>Chrome, Edge and Opera</strong><small>Chromium browsers</small></span>
+            </a>
+            <a class="browser-guide__tab" href="#guide-firefox">
+              <span class="browser-guide__mark browser-guide__mark--firefox">F</span>
+              <span><strong>Firefox</strong><small>Temporary test install</small></span>
+            </a>
+          </aside>
+
+          <div class="browser-guide__content">
+            <article class="browser-panel" id="guide-chromium">
+              <div class="browser-panel__preview" aria-label="Preview of Chromium extension setup">
+                <div class="browser-preview">
+                  <div class="browser-preview__bar"><i></i><i></i><i></i><span>chrome://extensions</span></div>
+                  <div class="browser-preview__body">
+                    <div class="browser-preview__side"></div>
+                    <div class="browser-preview__main">
+                      <div class="browser-preview__title">Extensions</div>
+                      <div class="browser-preview__toggle"><span>Developer mode</span><b>ON</b></div>
+                      <div class="browser-preview__load">Load unpacked</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="browser-panel__steps">
+                <ol class="browser-steps">
+                  <li><span>1</span><div><strong>Unzip the package</strong><p>Create a permanent folder such as <code>TDM-Extension</code>; do not delete it after installation.</p></div></li>
+                  <li><span>2</span><div><strong>Open the extensions page</strong><p><code>chrome://extensions</code> for Chrome, Brave or Vivaldi; <code>edge://extensions</code> for Edge; or <code>opera://extensions</code> for Opera.</p></div></li>
+                  <li><span>3</span><div><strong>Turn on Developer mode</strong><p>Use the Developer mode switch near the top of the page.</p></div></li>
+                  <li><span>4</span><div><strong>Select the folder</strong><p>Choose Load unpacked and select the folder containing <code>manifest.json</code> directly.</p></div></li>
+                </ol>
+                <div class="browser-id"><span>Required extension ID</span><code>nbgfmhkjbkmldddelnepobieoehecmif</code></div>
+              </div>
+            </article>
+
+            <article class="browser-panel" id="guide-firefox">
+              <div class="browser-panel__preview" aria-label="Preview of temporary Firefox extension setup">
+                <div class="browser-preview browser-preview--firefox">
+                  <div class="browser-preview__bar"><i></i><i></i><i></i><span>about:debugging</span></div>
+                  <div class="browser-preview__body">
+                    <div class="browser-preview__side"></div>
+                    <div class="browser-preview__main">
+                      <div class="browser-preview__title">This Firefox</div>
+                      <div class="browser-preview__toggle"><span>Temporary Extensions</span><b>TDM</b></div>
+                      <div class="browser-preview__load">Load Temporary Add-on</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="browser-panel__steps">
+                <ol class="browser-steps">
+                  <li><span>1</span><div><strong>Unzip the Firefox package</strong><p>Keep the extension folder available while Firefox is running.</p></div></li>
+                  <li><span>2</span><div><strong>Open the debugging page</strong><p>Enter <code>about:debugging#/runtime/this-firefox</code> in the address bar.</p></div></li>
+                  <li><span>3</span><div><strong>Load the temporary add-on</strong><p>Choose Load Temporary Add-on and select <code>manifest.json</code>.</p></div></li>
+                  <li><span>4</span><div><strong>Use the signed release later</strong><p>A temporary add-on is removed when Firefox closes; the signed store release will be linked here when available.</p></div></li>
+                </ol>
+              </div>
+            </article>
+          </div>
+        </div>
+        <p class="browser-guide__linux"><strong>Linux note:</strong> Flatpak browsers and Chromium from snap run in a sandbox and may not start TDM outside it. Use a browser installation that can connect to a native desktop host.</p>
       </div>
     </section>
 

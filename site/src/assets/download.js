@@ -12,6 +12,7 @@
 const REPO = "tawaswlsy-stack/TDM";
 const API = `https://api.github.com/repos/${REPO}/releases/latest`;
 const DOWNLOADS = `https://github.com/${REPO}/releases/download/`;
+const RELEASES_PAGE = `https://github.com/${REPO}/releases`;
 
 /** Each button's file, by the names the release workflow gives them. */
 const APP = "(?:TDM|Tawaswl[ _-]+Download[ _-]+Manager)";
@@ -20,8 +21,10 @@ const FILES = {
   mac: new RegExp(`^${APP}_\\d+\\.\\d+\\.\\d+_universal\\.dmg$`),
   deb: new RegExp(`^${APP}_\\d+\\.\\d+\\.\\d+_amd64\\.deb$`),
   appimage: new RegExp(`^${APP}_\\d+\\.\\d+\\.\\d+_amd64\\.AppImage$`),
-  chrome: /^tdm-extension-chrome-edge-\d+\.\d+\.\d+\.zip$/,
-  firefox: /^tdm-extension-firefox-\d+\.\d+\.\d+\.zip$/,
+  chrome: /^TDM-Extension-(?:Chrome-Edge|Chrome)-\d+\.\d+\.\d+\.zip$/i,
+  edge: /^TDM-Extension-(?:Chrome-Edge|Edge)-\d+\.\d+\.\d+\.zip$/i,
+  opera: /^TDM-Extension-Opera-\d+\.\d+\.\d+\.zip$/i,
+  firefox: /^TDM-Extension-Firefox-\d+\.\d+\.\d+\.zip$/i,
 };
 
 const TAG = /^v\d+\.\d+\.\d+$/;
@@ -33,11 +36,15 @@ const TEXT = {
     release: (v) => `آخر إصدار: TDM ${v}.`,
     notes: "ما الجديد فيه",
     mb: (n) => `${n.toLocaleString("ar")} ميجابايت`,
+    unavailable: "لا يوجد إصدار رسمي منشور حاليًا.",
+    releases: "صفحة الإصدارات",
   },
   en: {
     release: (v) => `Latest release: TDM ${v}.`,
     notes: "What's new",
     mb: (n) => `${n.toLocaleString("en")} MB`,
+    unavailable: "No official release is published yet.",
+    releases: "Releases page",
   },
 }[lang];
 
@@ -61,10 +68,28 @@ async function latest() {
   }
 }
 
+function unavailable() {
+  for (const link of document.querySelectorAll('[data-asset="page"]')) {
+    link.href = RELEASES_PAGE;
+  }
+  const line = document.querySelector("[data-release]");
+  if (!line) return;
+  const page = document.createElement("a");
+  page.href = RELEASES_PAGE;
+  page.textContent = TEXT.releases;
+  line.replaceChildren(TEXT.unavailable + " ", page);
+}
+
 async function main() {
   const release = await latest();
-  if (!release || typeof release.tag_name !== "string" || !TAG.test(release.tag_name)) return;
-  if (release.draft || !Array.isArray(release.assets)) return;
+  if (!release || typeof release.tag_name !== "string" || !TAG.test(release.tag_name)) {
+    unavailable();
+    return;
+  }
+  if (release.draft || !Array.isArray(release.assets)) {
+    unavailable();
+    return;
+  }
   const tag = release.tag_name;
   const page = `https://github.com/${REPO}/releases/tag/${tag}`;
 
