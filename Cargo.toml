@@ -39,7 +39,7 @@ rustls = { version = "0.23.46", default-features = false, features = ["ring", "s
 landlock = "0.4.7"
 libc = "0.2.191"
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 sha2 = "0.11.1"
 # The signed list of the video tools (ADR-0011, section 2): minisign
 # signatures by the project's update keys, as Tauri's signer writes them
