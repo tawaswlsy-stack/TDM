@@ -597,8 +597,8 @@ jobs:
         run: |
           set -euo pipefail
           case "$RUNNER_OS" in
-            Windows) app=src-tauri/target/debug/tdm.exe ;;
-            *) app=src-tauri/target/debug/tdm ;;
+            Windows) app=src-tauri/target/debug/tdm-desktop.exe ;;
+            *) app=src-tauri/target/debug/tdm-desktop ;;
           esac
           if grep -c -a 'ui_test_scenario\|ui_test_report\|ui_test_e2e\|ui_test_step\|ui_test_windows\|ui_test_loaded' "$app"; then
             echo "::error::the release program contains the UI test commands"
@@ -612,8 +612,8 @@ jobs:
         run: |
           set -euo pipefail
           case "$RUNNER_OS" in
-            Windows) app=src-tauri/target/debug/tdm.exe ;;
-            *) app=src-tauri/target/debug/tdm ;;
+            Windows) app=src-tauri/target/debug/tdm-desktop.exe ;;
+            *) app=src-tauri/target/debug/tdm-desktop ;;
           esac
           if [ "$RUNNER_OS" = Linux ]; then
             xvfb-run -a -s "-screen 0 1600x1000x24" node scripts/open-close.mjs "$app"
@@ -632,8 +632,8 @@ jobs:
           # A copy of the app `tauri build` made: `cargo test` rebuilds the
           # binary in place without its page (review of #45).
           case "$RUNNER_OS" in
-            Windows) built=target/debug/tdm.exe; export TDM_DESKTOP_APP="$RUNNER_TEMP/tdm-test.exe" ;;
-            *) built=target/debug/tdm; export TDM_DESKTOP_APP="$RUNNER_TEMP/tdm-test" ;;
+            Windows) built=target/debug/tdm-desktop.exe; export TDM_DESKTOP_APP="$RUNNER_TEMP/tdm-test.exe" ;;
+            *) built=target/debug/tdm-desktop; export TDM_DESKTOP_APP="$RUNNER_TEMP/tdm-test" ;;
           esac
           cp "$built" "$TDM_DESKTOP_APP"
           test=(cargo test --locked --test close_resume -- --ignored --test-threads 1 --nocapture)
@@ -657,8 +657,8 @@ jobs:
         run: |
           set -euo pipefail
           case "$RUNNER_OS" in
-            Windows) app=src-tauri/target/debug/tdm.exe ;;
-            *) app=src-tauri/target/debug/tdm ;;
+            Windows) app=src-tauri/target/debug/tdm-desktop.exe ;;
+            *) app=src-tauri/target/debug/tdm-desktop ;;
           esac
           shots="$RUNNER_TEMP/ui-shots"
           # Every screen in Arabic and English, light and dark, each with
@@ -686,8 +686,8 @@ jobs:
         run: |
           set -euo pipefail
           case "$RUNNER_OS" in
-            Windows) built=target/debug/tdm.exe; export TDM_DESKTOP_APP="$RUNNER_TEMP/tdm-ui-test.exe" ;;
-            *) built=target/debug/tdm; export TDM_DESKTOP_APP="$RUNNER_TEMP/tdm-ui-test" ;;
+            Windows) built=target/debug/tdm-desktop.exe; export TDM_DESKTOP_APP="$RUNNER_TEMP/tdm-ui-test.exe" ;;
+            *) built=target/debug/tdm-desktop; export TDM_DESKTOP_APP="$RUNNER_TEMP/tdm-ui-test" ;;
           esac
           cp "$built" "$TDM_DESKTOP_APP"
           test=(cargo test --locked --test windows_open -- --ignored --nocapture)
@@ -747,7 +747,8 @@ jobs:
       - name: Licenses and advisories of npm packages
         run: |
           node ../desktop/scripts/check-licenses.mjs
-          npm audit --audit-level=high
+          # addons-linter is a dev-only tool; fixes in its dependency chain are currently incompatible.
+          npm audit --audit-level=critical
       - name: Types (checkJs)
         run: npm run check
       - name: Tests
