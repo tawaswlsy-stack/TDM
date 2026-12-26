@@ -127,7 +127,7 @@ async fn signed_update<R: tauri::Runtime>(handle: &tauri::AppHandle<R>) -> Optio
                 handle
                     .updater_builder()
                     .endpoints(vec![url])
-                    .and_then(|b| b.pubkey(key).build())
+                    .and_then(|b| b.pubkey(key.trim()).build())
                     .map_err(|e| e.to_string())
             });
         async move {
@@ -171,7 +171,7 @@ pub fn check_at_start(handle: &tauri::AppHandle) {
     }
     let handle = handle.clone();
     tauri::async_runtime::spawn(async move {
-        let (settings, engine) = {
+        let (settings, _engine) = {
             let app = handle.state::<App>();
             (app.settings.clone(), app.engine.clone())
         };
@@ -192,91 +192,27 @@ pub fn check_at_start(handle: &tauri::AppHandle) {
             );
             return;
         }
-        live::activity(
-            &handle,
-            ActivityLevel::Info,
-            "Updater",
-            "release check",
-            "Checking the TDM GitHub repository for updates",
-            Some(&format!(
-                "Repository: tawaswlsy-stack/TDM\nCurrent version: {current}"
-            )),
-        );
-        // The video tools' signed list (ADR-0011, section 2): asked with
-        // the update, kept when signed and newer; the tools then update
-        // the next time a video needs them.
-        if on {
-            // The program's own stop: quitting ends the fetch at once.
-            let (engine, data, stop) = {
-                let app = handle.state::<App>();
-                (app.engine.clone(), app.data_dir.clone(), app.stop.clone())
-            };
-            tauri::async_runtime::spawn(async move {
-                match tdm_core::tools_list::fetch_and_keep(&engine, &data, &stop).await {
-                    Ok(Some(list)) => eprintln!(
-                        "tdm: the video tools list {} is kept: yt-dlp {}",
-                        list.sequence,
-                        list.pins(tdm_core::tools::Tool::YtDlp).version
-                    ),
-                    Ok(None) => {}
-                    Err(e) => eprintln!("tdm: the video tools list: {e}"),
-                }
-            });
-        }
-        let stop = tdm_core::Stop::new();
-        let found = found(true, || async {
-            let result = tdm_core::update::newer_release(&engine, &current, &stop).await;
-            match &result {
-                Ok(Some(release)) => live::activity(
-                    &handle,
-                    ActivityLevel::Success,
-                    "Updater",
-                    "release check",
-                    "A newer release was found",
-                    Some(&format!(
-                        "Current version: {current}\nAvailable version: {}",
-                        release.version
-                    )),
-                ),
-                Ok(None) => live::activity(
-                    &handle,
-                    ActivityLevel::Info,
-                    "Updater",
-                    "release check",
-                    "No newer release is published in the TDM repository",
-                    Some(&format!("Current version: {current}")),
-                ),
-                Err(error) => live::activity(
-                    &handle,
-                    ActivityLevel::Error,
-                    "Updater",
-                    "release check",
-                    "Could not check the TDM repository for updates",
-                    Some(&error.to_string()),
-                ),
-            }
-            result
-        })
-        .await;
-        let Some(release) = found else { return };
+                let Some(update) = signed_update(&handle).await else { live::activity(&handle, ActivityLevel::Warning, "Updater", "signature check", "No trusted signed update is available", Some(&format!("Current version: {current}"))); return; };
+        let version = update.version.clone();
+        let release = tdm_core::update::NewRelease { version: version.clone(), page: String::new() };
         let settings = handle.state::<App>().settings.clone();
         let skipped = tokio::task::spawn_blocking(move || settings.load().map(|s| s.skip_update))
             .await
             .ok()
             .and_then(Result::ok)
             .flatten();
-        if skipped.as_deref() == Some(release.version.as_str()) {
+        if skipped.as_deref() == Some(version.as_str()) {
             live::activity(
                 &handle,
                 ActivityLevel::Info,
                 "Updater",
                 "release check",
                 "The available version is marked as skipped",
-                Some(&format!("Version: {}", release.version)),
+                Some(&format!("Version: {}", version)),
             );
             return;
         }
-        let update = signed_update(&handle).await;
+        let update = Some(update);
         if update.is_some() {
             live::activity(
                 &handle,
@@ -284,7 +220,7 @@ pub fn check_at_start(handle: &tauri::AppHandle) {
                 "Updater",
                 "signature check",
                 "A signed update is available for this device",
-                Some(&format!("Version: {}", release.version)),
+                Some(&format!("Version: {}", version)),
             );
         } else {
             live::activity(
@@ -293,11 +229,11 @@ pub fn check_at_start(handle: &tauri::AppHandle) {
                 "Updater",
                 "signature check",
                 "Release found, but no trusted signed installer is available",
-                Some(&format!("Version: {}", release.version)),
+                Some(&format!("Version: {}", version)),
             );
         }
         let view = UpdateView {
-            version: release.version.clone(),
+            version: version.clone(),
             can_install: update.is_some(),
         };
         let notice = handle.state::<Notice>();
@@ -329,7 +265,8 @@ pub fn found_for_test<R: tauri::Runtime>(handle: &tauri::AppHandle<R>, version: 
 
 /// The newer release `check` finds, when the check is `on`; nothing is
 /// asked when it is off, and a failure is only logged.
-async fn found<F, Fut>(on: bool, check: F) -> Option<NewRelease>
+#[cfg(test)] async
+fn found<F, Fut>(on: bool, check: F) -> Option<NewRelease>
 where
     F: FnOnce() -> Fut,
     Fut: std::future::Future<Output = Result<Option<NewRelease>, CheckError>>,
@@ -577,5 +514,9 @@ mod tests {
             !asked.load(std::sync::atomic::Ordering::SeqCst),
             "nothing asked"
         );
+    }
+    #[test]
+    fn trimmed_update_keys_have_no_whitespace() {
+        for (_, key) in KEYS { assert!(!key.trim().chars().any(char::is_whitespace)); }
     }
 }

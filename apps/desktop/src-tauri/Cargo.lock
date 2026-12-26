@@ -4847,7 +4847,7 @@ dependencies = [
 
 [[package]]
 name = "tdm-core"
-version = "1.0.1"
+version = "1.0.5"
 dependencies = [
  "base64 0.23.1",
  "dunce",
@@ -4900,7 +4900,7 @@ dependencies = [
 
 [[package]]
 name = "tdm-grab"
-version = "1.0.1"
+version = "1.0.5"
 dependencies = [
  "html5ever 0.40.1",
  "tdm-core",
@@ -4909,7 +4909,7 @@ dependencies = [
 
 [[package]]
 name = "tdm-host"
-version = "1.0.1"
+version = "1.0.5"
 dependencies = [
  "serde",
  "serde_json",
@@ -4920,7 +4920,7 @@ dependencies = [
 
 [[package]]
 name = "tdm-i18n"
-version = "1.0.1"
+version = "1.0.5"
 dependencies = [
  "fluent-bundle",
  "icu_locale_core",
@@ -4930,7 +4930,7 @@ dependencies = [
 
 [[package]]
 name = "tdm-platform"
-version = "1.0.1"
+version = "1.0.5"
 dependencies = [
  "arboard",
  "dirs 7.0.0",
@@ -4945,7 +4945,7 @@ dependencies = [
 
 [[package]]
 name = "tdm-testserver"
-version = "1.0.1"
+version = "1.0.5"
 dependencies = [
  "bytes",
  "http-body-util",
