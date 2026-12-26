@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Publisher-specific identifiers from historical build notes are omitted; current identifiers are listed in [ADR-0001](docs/adr/0001-naming.md).
 
+## [1.0.4] - 2026-12-26
+
+### Fixed
+
+- Updated the bundled yt-dlp pins to 2026.12.12.
+- Fixed tdm-host locking bundled binaries during install/uninstall: NSIS hooks now stop
+  tdm-host.exe and tdm-jsbox.exe before installing or uninstalling.
+
 ## [1.0.3] - 2026-12-26
 
 ### Fixed
